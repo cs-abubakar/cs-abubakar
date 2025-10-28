@@ -25,14 +25,52 @@ const Contact = () => {
     e.preventDefault();
     setIsSubmitting(true);
 
-    // TODO: Implement Base44 integration
-    // base44.integrations.Core.SendEmail() to send to connect@kaistrategist.com
+    try {
+      // Using Web3Forms - Free email service (get key at https://web3forms.com)
+      // Add your Web3Forms access key below
+      const WEB3FORMS_KEY = 'YOUR_WEB3FORMS_ACCESS_KEY_HERE';
 
-    // Simulate API call
-    setTimeout(() => {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          name: formData.name,
+          email: formData.email,
+          subject: `New Portfolio Inquiry from ${formData.name}`,
+          message: `
+Company: ${formData.company || 'Not provided'}
+Role Type: ${formData.roleType || 'Not specified'}
+Budget: ${formData.budget || 'Not specified'}
+
+Message:
+${formData.message}
+          `,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setIsSubmitted(true);
+      } else {
+        // Fallback to mailto if Web3Forms fails
+        const mailtoLink = `mailto:connect@kaistrategist.com?subject=Portfolio Inquiry from ${encodeURIComponent(formData.name)}&body=${encodeURIComponent(formData.message)}`;
+        window.location.href = mailtoLink;
+        setIsSubmitted(true);
+      }
+    } catch (error) {
+      console.error('Form submission error:', error);
+      // Fallback to mailto
+      const mailtoLink = `mailto:connect@kaistrategist.com?subject=Portfolio Inquiry from ${encodeURIComponent(formData.name)}&body=${encodeURIComponent(formData.message)}`;
+      window.location.href = mailtoLink;
       setIsSubmitted(true);
+    } finally {
       setIsSubmitting(false);
-    }, 1000);
+    }
   };
 
   const handleReset = () => {
